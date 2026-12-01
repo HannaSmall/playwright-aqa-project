@@ -1,13 +1,20 @@
 // @ts-check
+import { existsSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { loadEnvFile } from 'node:process';
 import { defineConfig, devices } from '@playwright/test';
 
-/**
- * Read environment variables from file.
- * https://github.com/motdotla/dotenv
- */
-// import dotenv from 'dotenv';
-// import path from 'path';
-// dotenv.config({ path: path.resolve(__dirname, '.env') });
+const envPath = resolve(__dirname, '.env');
+if (existsSync(envPath)) {
+  loadEnvFile(envPath);
+}
+
+const { QAUTO_BASE_URL, QAUTO_HTTP_USERNAME, QAUTO_HTTP_PASSWORD } = process.env;
+if (!QAUTO_BASE_URL || !QAUTO_HTTP_USERNAME || !QAUTO_HTTP_PASSWORD) {
+  throw new Error(
+    'Set QAUTO_BASE_URL, QAUTO_HTTP_USERNAME and QAUTO_HTTP_PASSWORD using .env.example as a template.',
+  );
+}
 
 /**
  * @see https://playwright.dev/docs/test-configuration
@@ -26,13 +33,11 @@ export default defineConfig({
   reporter: 'html',
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   use: {
-    /* Base URL to use in actions like `await page.goto('')`. */
-   baseURL: 'https://qauto.forstudy.space/',
-  httpCredentials: {
-    username: 'guest',
-    password: 'welcome2qauto',
-  },
-  
+    baseURL: QAUTO_BASE_URL,
+    httpCredentials: {
+      username: QAUTO_HTTP_USERNAME,
+      password: QAUTO_HTTP_PASSWORD,
+    },
 
     /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
    trace: 'on-first-retry',
