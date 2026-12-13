@@ -54,7 +54,7 @@ export default defineConfig({
     },
     {
       name: 'garage-auth',
-      testMatch: 'garage.auth.js',
+      testMatch: '*.auth.js',
       dependencies: ['setup'],
       use: { ...devices['Desktop Chrome'] },
     },
