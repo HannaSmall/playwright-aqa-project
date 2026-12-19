@@ -1,0 +1,16 @@
+name: Playwright in Docker
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  playwright-chromium:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.1-noble
+      options: --ipc=host
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm ci
+      - name: Run Playwright in Chromium
+        run: npx playwright test --config=playwright.ci.config.js
